@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbit</title>
+</head>
+
+<body>
+  <div class="browser-shell">
+    <div class="tab-strip">
+      <div id="tabs" class="tabs" role="tablist" aria-label="Browser tabs"></div>
+
+      <button id="new-tab" class="new-tab" title="New tab" aria-label="New tab">
+        +
+      </button>
+    </div>
+
+    <header class="toolbar">
+      <div class="brand">
+        <span class="brand-mark">◉</span>
+        <span>Orbit</span>
+      </div>
+
+      <nav class="navigation" aria-label="Browser navigation">
+        <button id="back" class="icon-button" aria-label="Go back" title="Back">
+          ←
+        </button>
+        <button id="forward" class="icon-button" aria-label="Go forward" title="Forward">
+          →
+        </button>
+        <button id="reload" class="icon-button" aria-label="Reload" title="Reload">
+          ↻
+        </button>
+      </nav>
+
+      <div class="address-area">
+        <form id="address-form" class="address-form">
+          <span class="address-icon">⌕</span>
+
+          <input id="address" type="text" placeholder="Search or enter an address" autocomplete="off" spellcheck="false"
+            aria-label="Search or enter an address" />
+
+          <span id="loading" class="loading-indicator" hidden>
+            Loading…
+          </span>
+        </form>
+
+        <button id="history-button" title="Browsing history" aria-label="Browsing history">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+          <span>History</span>
+        </button>
+
+        <button id="bookmark-toggle" class="icon-button bookmark-toggle" type="button" aria-label="Bookmark this page"
+          title="Bookmark this page" aria-pressed="false">
+          ☆
+        </button>
+
+        <button id="bookmarks-toggle" class="icon-button bookmarks-toggle" type="button" aria-label="Show bookmarks"
+          title="Show bookmarks" aria-expanded="false">
+          ▤
+        </button>
+      </div>
+
+      <section id="bookmarks-panel" class="bookmarks-panel" aria-label="Bookmarks" hidden>
+        <div class="bookmarks-header">
+          <span>Bookmarks</span>
+          <span id="bookmarks-count" class="bookmarks-count">0</span>
+        </div>
+
+        <div id="bookmarks-list" class="bookmarks-list"></div>
+
+        <p id="bookmarks-empty" class="bookmarks-empty">
+          Your favorite websites will appear here.
+        </p>
+      </section>
+    </header>
+  </div>
+
+  <script type="module" src="/src/renderer.ts"></script>
+</body>
+
+</html>

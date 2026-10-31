@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orbit History</title>
+  </head>
+  <body>
+    <aside class="history-panel">
+      <header class="history-header">
+        <div>
+          <h1>History</h1>
+          <p>Your recently visited pages</p>
+        </div>
+
+        <button id="close-history" aria-label="Close history">×</button>
+      </header>
+
+      <input
+        id="history-search"
+        type="search"
+        placeholder="Search history..."
+        aria-label="Search browsing history"
+      />
+
+      <div class="history-actions">
+        <span id="history-count">0 visits</span>
+        <button id="clear-history">Clear history</button>
+      </div>
+
+      <div id="history-list" class="history-list"></div>
+
+      <p id="history-empty" hidden>
+        No matching history entries.
+      </p>
+    </aside>
+
+    <script type="module" src="/src/history.ts"></script>
+  </body>
+</html>
