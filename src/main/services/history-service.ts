@@ -10,8 +10,7 @@ export type HistoryEntry = {
   visitedAt: number
 }
 
-const HISTORY_FILE = () =>
-  join(app.getPath('userData'), 'history.json')
+const HISTORY_FILE = (): string => join(app.getPath('userData'), 'history.json')
 
 async function readHistory(): Promise<HistoryEntry[]> {
   try {
@@ -32,18 +31,12 @@ async function readHistory(): Promise<HistoryEntry[]> {
   }
 }
 
-async function writeHistory(
-  entries: HistoryEntry[]
-): Promise<void> {
+async function writeHistory(entries: HistoryEntry[]): Promise<void> {
   const directory = app.getPath('userData')
 
   await mkdir(directory, { recursive: true })
 
-  await writeFile(
-    HISTORY_FILE(),
-    JSON.stringify(entries, null, 2),
-    'utf-8'
-  )
+  await writeFile(HISTORY_FILE(), JSON.stringify(entries, null, 2), 'utf-8')
 }
 
 export async function getHistory(): Promise<HistoryEntry[]> {
@@ -84,9 +77,7 @@ export async function addHistoryEntry(input: {
   return entry
 }
 
-export async function removeHistoryEntry(
-  id: string
-): Promise<HistoryEntry[]> {
+export async function removeHistoryEntry(id: string): Promise<HistoryEntry[]> {
   const entries = await readHistory()
   const updated = entries.filter((entry) => entry.id !== id)
 

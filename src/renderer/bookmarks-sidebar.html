@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' ws://localhost:*; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-src 'none'"
+    />
     <title>Orbit Bookmarks</title>
   </head>
   <body>
@@ -17,9 +21,7 @@
 
       <div id="bookmarks-list" class="bookmarks-list"></div>
 
-      <p id="bookmarks-empty" hidden>
-        No bookmarks yet. Save a page to find it here.
-      </p>
+      <p id="bookmarks-empty" hidden>No bookmarks yet. Save a page to find it here.</p>
     </aside>
 
     <script type="module" src="/src/bookmarks-sidebar.ts"></script>

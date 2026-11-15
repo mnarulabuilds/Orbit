@@ -9,11 +9,8 @@ export default defineConfig({
       rollupOptions: {
         input: {
           index: resolve(__dirname, 'src/renderer/index.html'),
-          'bookmarks-sidebar': resolve(
-            __dirname,
-            'src/renderer/bookmarks-sidebar.html'
-          ),
-          'history': resolve(__dirname, 'src/renderer/history.html'),
+          'bookmarks-sidebar': resolve(__dirname, 'src/renderer/bookmarks-sidebar.html'),
+          history: resolve(__dirname, 'src/renderer/history.html')
         }
       }
     }

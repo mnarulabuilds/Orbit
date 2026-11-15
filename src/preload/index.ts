@@ -1,5 +1,4 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { electronAPI } from '@electron-toolkit/preload'
 import type { BrowserState, Bookmark, HistoryEntry } from './types'
 
 const browserAPI = {
@@ -36,10 +35,7 @@ const browserAPI = {
   },
 
   onState: (callback: (state: BrowserState) => void): (() => void) => {
-    const listener = (
-      _event: Electron.IpcRendererEvent,
-      state: BrowserState
-    ): void => {
+    const listener = (_event: Electron.IpcRendererEvent, state: BrowserState): void => {
       callback(state)
     }
 
@@ -65,20 +61,14 @@ const browserAPI = {
   addBookmark: (bookmark: Omit<Bookmark, 'id' | 'createdAt'>) =>
     ipcRenderer.invoke('bookmarks:add', bookmark),
 
-  removeBookmark: (id: string) =>
-    ipcRenderer.invoke('bookmarks:remove', id),
+  removeBookmark: (id: string) => ipcRenderer.invoke('bookmarks:remove', id),
 
   toggleBookmarksSidebar: (): void => {
     ipcRenderer.send('bookmarks:sidebar-toggle')
   },
 
-  onBookmarksSidebarState: (
-    callback: (isOpen: boolean) => void
-  ): (() => void) => {
-    const listener = (
-      _event: Electron.IpcRendererEvent,
-      isOpen: boolean
-    ): void => {
+  onBookmarksSidebarState: (callback: (isOpen: boolean) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, isOpen: boolean): void => {
       callback(isOpen)
     }
 
@@ -89,22 +79,19 @@ const browserAPI = {
     }
   },
 
-  getHistory: (): Promise<HistoryEntry[]> =>
-    ipcRenderer.invoke('history:get'),
+  getHistory: (): Promise<HistoryEntry[]> => ipcRenderer.invoke('history:get'),
 
   removeHistoryEntry: (id: string): Promise<HistoryEntry[]> =>
     ipcRenderer.invoke('history:remove', id),
 
-  clearHistory: (): Promise<void> =>
-    ipcRenderer.invoke('history:clear'),
+  clearHistory: (): Promise<void> => ipcRenderer.invoke('history:clear'),
   toggleHistorySidebar: (): void => {
     ipcRenderer.send('history:sidebar-toggle')
-  },
+  }
 }
 
 if (!process.contextIsolated) {
   throw new Error('Orbit requires context isolation')
 }
 
-contextBridge.exposeInMainWorld('electron', electronAPI)
 contextBridge.exposeInMainWorld('browser', browserAPI)

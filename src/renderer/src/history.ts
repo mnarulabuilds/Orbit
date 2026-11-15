@@ -32,8 +32,7 @@ function renderHistory(): void {
   historyList.replaceChildren()
   historyEmpty.hidden = filteredEntries.length > 0
 
-  historyCount.textContent =
-    `${filteredEntries.length} ${filteredEntries.length === 1 ? 'visit' : 'visits'}`
+  historyCount.textContent = `${filteredEntries.length} ${filteredEntries.length === 1 ? 'visit' : 'visits'}`
 
   for (const entry of filteredEntries) {
     const item = document.createElement('article')
@@ -71,10 +70,7 @@ function renderHistory(): void {
     removeButton.type = 'button'
     removeButton.textContent = '×'
     removeButton.title = 'Remove this visit'
-    removeButton.setAttribute(
-      'aria-label',
-      `Remove history entry for ${entry.title}`
-    )
+    removeButton.setAttribute('aria-label', `Remove history entry for ${entry.title}`)
 
     removeButton.addEventListener('click', async () => {
       allEntries = await window.browser.removeHistoryEntry(entry.id)
@@ -91,9 +87,7 @@ historySearch.addEventListener('input', renderHistory)
 clearHistoryButton.addEventListener('click', async () => {
   if (allEntries.length === 0) return
 
-  const confirmed = window.confirm(
-    'Are you sure you want to clear your entire browsing history?'
-  )
+  const confirmed = window.confirm('Are you sure you want to clear your entire browsing history?')
 
   if (!confirmed) return
 

@@ -1,9 +1,4 @@
-import {
-  app,
-  BrowserWindow,
-  WebContentsView,
-  ipcMain
-} from 'electron'
+import { app, BrowserWindow, WebContentsView, ipcMain, session } from 'electron'
 import { join } from 'path'
 import { randomUUID } from 'crypto'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
@@ -35,6 +30,14 @@ const TOOLBAR_HEIGHT = 140
 const DEFAULT_URL = 'https://www.google.com'
 const BOOKMARKS_SIDEBAR_WIDTH = 320
 const HISTORY_SIDEBAR_WIDTH = 360
+
+function isTrustedBookmarkSender(sender: Electron.WebContents): boolean {
+  return sender === mainWindow?.webContents || sender === bookmarksSidebarView?.webContents
+}
+
+function isTrustedHistorySender(sender: Electron.WebContents): boolean {
+  return sender === mainWindow?.webContents || sender === historySidebarView?.webContents
+}
 
 function getActiveTab(): Tab | undefined {
   return tabs.find((tab) => tab.id === activeTabId)
@@ -78,10 +81,8 @@ function sendBrowserState(): void {
     activeTabId: activeTab?.id ?? '',
     url: activeTab?.view.webContents.getURL() ?? '',
     title: activeTab?.view.webContents.getTitle() ?? 'New Tab',
-    canGoBack:
-      activeTab?.view.webContents.navigationHistory.canGoBack() ?? false,
-    canGoForward:
-      activeTab?.view.webContents.navigationHistory.canGoForward() ?? false,
+    canGoBack: activeTab?.view.webContents.navigationHistory.canGoBack() ?? false,
+    canGoForward: activeTab?.view.webContents.navigationHistory.canGoForward() ?? false,
     isLoading: activeTab?.view.webContents.isLoading() ?? false,
     tabs: tabs.map((tab) => ({
       id: tab.id,
@@ -103,9 +104,7 @@ function layoutActiveTab(): void {
 
   const [windowWidth, windowHeight] = mainWindow.getContentSize()
 
-  const sidebarWidth = isBookmarksSidebarOpen
-    ? BOOKMARKS_SIDEBAR_WIDTH
-    : 0
+  const sidebarWidth = isBookmarksSidebarOpen ? BOOKMARKS_SIDEBAR_WIDTH : 0
 
   const webpageWidth = Math.max(0, windowWidth - sidebarWidth)
 
@@ -153,7 +152,7 @@ function createBookmarksSidebar(): WebContentsView {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: true
     }
   })
 
@@ -162,16 +161,11 @@ function createBookmarksSidebar(): WebContentsView {
   }))
 
   if (is.dev && process.env.ELECTRON_RENDERER_URL) {
-    const sidebarURL = new URL(
-      '/bookmarks-sidebar.html',
-      process.env.ELECTRON_RENDERER_URL
-    )
+    const sidebarURL = new URL('/bookmarks-sidebar.html', process.env.ELECTRON_RENDERER_URL)
 
     void view.webContents.loadURL(sidebarURL.toString())
   } else {
-    void view.webContents.loadFile(
-      join(__dirname, '../renderer/bookmarks-sidebar.html')
-    )
+    void view.webContents.loadFile(join(__dirname, '../renderer/bookmarks-sidebar.html'))
   }
 
   return view
@@ -269,8 +263,7 @@ function createTab(initialURL = DEFAULT_URL): void {
     if (input.type !== 'keyDown') return
 
     const key = input.key.toLowerCase()
-    const command =
-      process.platform === 'darwin' ? input.meta : input.control
+    const command = process.platform === 'darwin' ? input.meta : input.control
 
     if (command && key === 'l') {
       event.preventDefault()
@@ -384,7 +377,7 @@ function createWindow(): void {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: true
     }
   })
 
@@ -420,7 +413,7 @@ function createHistorySidebar(): WebContentsView {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: true
     }
   })
 
@@ -433,9 +426,7 @@ function createHistorySidebar(): WebContentsView {
       new URL('/history.html', process.env.ELECTRON_RENDERER_URL).toString()
     )
   } else {
-    void view.webContents.loadFile(
-      join(__dirname, '../renderer/history.html')
-    )
+    void view.webContents.loadFile(join(__dirname, '../renderer/history.html'))
   }
 
   return view
@@ -443,6 +434,11 @@ function createHistorySidebar(): WebContentsView {
 
 app.whenReady().then(() => {
   electronApp.setAppUserModelId('com.orbit.browser')
+
+  session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => {
+    callback(false)
+  })
+  session.defaultSession.setPermissionCheckHandler(() => false)
 
   app.on('browser-window-created', (_event, window) => {
     optimizer.watchWindowShortcuts(window)
@@ -515,31 +511,40 @@ app.whenReady().then(() => {
     activateTab(id)
   })
 
-  ipcMain.handle('bookmarks:get', async () => {
+  ipcMain.handle('bookmarks:get', async (event) => {
+    if (!isTrustedBookmarkSender(event.sender)) {
+      throw new Error('Unauthorized bookmark access.')
+    }
+
     return getBookmarks()
   })
 
-  ipcMain.handle(
-    'bookmarks:add',
-    async (_event, input: Omit<Bookmark, 'id' | 'createdAt'>) => {
-      if (
-        !input ||
-        typeof input.url !== 'string' ||
-        typeof input.title !== 'string' ||
-        (input.favicon !== null && typeof input.favicon !== 'string')
-      ) {
-        throw new Error('Invalid bookmark data.')
-      }
-
-      return addBookmark({
-        title: input.title.slice(0, 500),
-        url: input.url,
-        favicon: input.favicon
-      })
+  ipcMain.handle('bookmarks:add', async (event, input: Omit<Bookmark, 'id' | 'createdAt'>) => {
+    if (!isTrustedBookmarkSender(event.sender)) {
+      throw new Error('Unauthorized bookmark access.')
     }
-  )
 
-  ipcMain.handle('bookmarks:remove', async (_event, id: string) => {
+    if (
+      !input ||
+      typeof input.url !== 'string' ||
+      typeof input.title !== 'string' ||
+      (input.favicon !== null && typeof input.favicon !== 'string')
+    ) {
+      throw new Error('Invalid bookmark data.')
+    }
+
+    return addBookmark({
+      title: input.title.slice(0, 500),
+      url: input.url,
+      favicon: input.favicon
+    })
+  })
+
+  ipcMain.handle('bookmarks:remove', async (event, id: string) => {
+    if (!isTrustedBookmarkSender(event.sender)) {
+      throw new Error('Unauthorized bookmark access.')
+    }
+
     if (typeof id !== 'string' || id.length === 0) {
       throw new Error('Invalid bookmark ID.')
     }
@@ -575,18 +580,11 @@ app.whenReady().then(() => {
 
     layoutActiveTab()
 
-    mainWindow.webContents.send(
-      'bookmarks:sidebar-state',
-      isBookmarksSidebarOpen
-    )
+    mainWindow.webContents.send('bookmarks:sidebar-state', isBookmarksSidebarOpen)
   })
 
   ipcMain.handle('history:get', async (event) => {
-    const isMainRenderer = event.sender === mainWindow?.webContents
-    const isBookmarksSidebar = event.sender === bookmarksSidebarView?.webContents
-    const isHistorySidebar = event.sender === historySidebarView?.webContents
-
-    if (!isMainRenderer && !isBookmarksSidebar && !isHistorySidebar) {
+    if (!isTrustedHistorySender(event.sender)) {
       throw new Error('Unauthorized history access.')
     }
 
@@ -594,14 +592,9 @@ app.whenReady().then(() => {
   })
 
   ipcMain.handle('history:remove', async (event, id: unknown) => {
-    const isMainRenderer = event.sender === mainWindow?.webContents
-    const isBookmarksSidebar = event.sender === bookmarksSidebarView?.webContents
-    const isHistorySidebar = event.sender === historySidebarView?.webContents
-
-    if (!isMainRenderer && !isBookmarksSidebar && !isHistorySidebar) {
+    if (!isTrustedHistorySender(event.sender)) {
       throw new Error('Unauthorized history access.')
     }
-
 
     if (typeof id !== 'string' || id.length === 0) {
       throw new Error('Invalid history entry ID.')
@@ -611,11 +604,7 @@ app.whenReady().then(() => {
   })
 
   ipcMain.handle('history:clear', async (event) => {
-    const isMainRenderer = event.sender === mainWindow?.webContents
-    const isBookmarksSidebar = event.sender === bookmarksSidebarView?.webContents
-    const isHistorySidebar = event.sender === historySidebarView?.webContents
-
-    if (!isMainRenderer && !isBookmarksSidebar && !isHistorySidebar) {
+    if (!isTrustedHistorySender(event.sender)) {
       throw new Error('Unauthorized history access.')
     }
 
@@ -625,8 +614,7 @@ app.whenReady().then(() => {
   ipcMain.on('history:sidebar-toggle', (event) => {
     const sender = event.sender
 
-    if (sender !== mainWindow?.webContents &&
-      sender !== historySidebarView?.webContents) {
+    if (sender !== mainWindow?.webContents && sender !== historySidebarView?.webContents) {
       return
     }
 

@@ -11,29 +11,17 @@ function init(): void {
   const forwardButton = document.querySelector<HTMLButtonElement>('#forward')
   const reloadButton = document.querySelector<HTMLButtonElement>('#reload')
   const loadingIndicator = document.querySelector<HTMLSpanElement>('#loading')
-  const bookmarkToggle = document.getElementById(
-    'bookmark-toggle'
-  ) as HTMLButtonElement
+  const bookmarkToggle = document.getElementById('bookmark-toggle') as HTMLButtonElement
 
-  const bookmarksToggle = document.getElementById(
-    'bookmarks-toggle'
-  ) as HTMLButtonElement
+  const bookmarksToggle = document.getElementById('bookmarks-toggle') as HTMLButtonElement
 
-  const bookmarksPanel = document.getElementById(
-    'bookmarks-panel'
-  ) as HTMLElement
+  const bookmarksPanel = document.getElementById('bookmarks-panel') as HTMLElement
 
-  const bookmarksList = document.getElementById(
-    'bookmarks-list'
-  ) as HTMLDivElement
+  const bookmarksList = document.getElementById('bookmarks-list') as HTMLDivElement
 
-  const bookmarksCount = document.getElementById(
-    'bookmarks-count'
-  ) as HTMLSpanElement
+  const bookmarksCount = document.getElementById('bookmarks-count') as HTMLSpanElement
 
-  const bookmarksEmpty = document.getElementById(
-    'bookmarks-empty'
-  ) as HTMLParagraphElement
+  const bookmarksEmpty = document.getElementById('bookmarks-empty') as HTMLParagraphElement
 
   const historyButton = document.querySelector<HTMLButtonElement>('#history-button')
 
@@ -127,9 +115,7 @@ function init(): void {
   function getCurrentTab(): TabInfo | undefined {
     if (!currentState) return undefined
 
-    return currentState.tabs.find(
-      (tab) => tab.id === currentState?.activeTabId
-    )
+    return currentState.tabs.find((tab) => tab.id === currentState?.activeTabId)
   }
 
   function isCurrentPageBookmarked(): boolean {
@@ -145,13 +131,8 @@ function init(): void {
 
     bookmarkToggle.textContent = bookmarked ? '★' : '☆'
     bookmarkToggle.setAttribute('aria-pressed', String(bookmarked))
-    bookmarkToggle.setAttribute(
-      'aria-label',
-      bookmarked ? 'Remove bookmark' : 'Bookmark this page'
-    )
-    bookmarkToggle.title = bookmarked
-      ? 'Remove bookmark'
-      : 'Bookmark this page'
+    bookmarkToggle.setAttribute('aria-label', bookmarked ? 'Remove bookmark' : 'Bookmark this page')
+    bookmarkToggle.title = bookmarked ? 'Remove bookmark' : 'Bookmark this page'
   }
 
   async function loadBookmarks(): Promise<void> {
@@ -223,10 +204,7 @@ function init(): void {
       removeButton.className = 'bookmark-remove'
       removeButton.textContent = '×'
       removeButton.title = `Remove ${bookmark.title}`
-      removeButton.setAttribute(
-        'aria-label',
-        `Remove bookmark ${bookmark.title}`
-      )
+      removeButton.setAttribute('aria-label', `Remove bookmark ${bookmark.title}`)
 
       removeButton.addEventListener('click', async () => {
         try {
@@ -294,9 +272,7 @@ function init(): void {
     }
 
     try {
-      const existing = bookmarks.find(
-        (bookmark) => bookmark.url === tab.url
-      )
+      const existing = bookmarks.find((bookmark) => bookmark.url === tab.url)
 
       if (existing) {
         bookmarks = await window.browser.removeBookmark(existing.id)
@@ -324,10 +300,7 @@ function init(): void {
 
     if (!(target instanceof Node)) return
 
-    if (
-      !bookmarksPanel.contains(target) &&
-      !bookmarksToggle.contains(target)
-    ) {
+    if (!bookmarksPanel.contains(target) && !bookmarksToggle.contains(target)) {
       bookmarksPanel.hidden = true
       bookmarksToggle.setAttribute('aria-expanded', 'false')
     }
@@ -339,8 +312,7 @@ function init(): void {
   })
 
   document.addEventListener('keydown', (event) => {
-    const command =
-      navigator.platform.includes('Mac') ? event.metaKey : event.ctrlKey
+    const command = navigator.platform.includes('Mac') ? event.metaKey : event.ctrlKey
 
     if (command && event.key.toLowerCase() === 'l') {
       event.preventDefault()

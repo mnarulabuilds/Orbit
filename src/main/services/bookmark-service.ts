@@ -4,8 +4,7 @@ import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { Bookmark } from '../../preload/types'
 
-const getBookmarksPath = (): string =>
-  path.join(app.getPath('userData'), 'bookmarks.json')
+const getBookmarksPath = (): string => path.join(app.getPath('userData'), 'bookmarks.json')
 
 async function ensureStorageDirectory(): Promise<void> {
   await mkdir(app.getPath('userData'), { recursive: true })
@@ -24,12 +23,7 @@ export async function getBookmarks(): Promise<Bookmark[]> {
 
     return parsed as Bookmark[]
   } catch (error) {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      error.code === 'ENOENT'
-    ) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
       return []
     }
 
@@ -37,9 +31,7 @@ export async function getBookmarks(): Promise<Bookmark[]> {
   }
 }
 
-export async function addBookmark(
-  input: Omit<Bookmark, 'id' | 'createdAt'>
-): Promise<Bookmark[]> {
+export async function addBookmark(input: Omit<Bookmark, 'id' | 'createdAt'>): Promise<Bookmark[]> {
   const url = new URL(input.url)
 
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
@@ -81,9 +73,5 @@ export async function removeBookmark(id: string): Promise<Bookmark[]> {
 async function saveBookmarks(bookmarks: Bookmark[]): Promise<void> {
   await ensureStorageDirectory()
 
-  await writeFile(
-    getBookmarksPath(),
-    JSON.stringify(bookmarks, null, 2),
-    'utf-8'
-  )
+  await writeFile(getBookmarksPath(), JSON.stringify(bookmarks, null, 2), 'utf-8')
 }

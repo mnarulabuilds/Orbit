@@ -1,10 +1,7 @@
-import type { ElectronAPI } from '@electron-toolkit/preload'
 import type { Bookmark, BrowserState, HistoryEntry } from './types'
 
 declare global {
   interface Window {
-    electron: ElectronAPI
-
     browser: {
       navigate: (url: string) => void
       back: () => void
@@ -18,16 +15,12 @@ declare global {
       onFocusAddress: (callback: () => void) => () => void
       getBookmarks: () => Promise<Bookmark[]>
 
-      addBookmark: (
-        bookmark: Omit<Bookmark, 'id' | 'createdAt'>
-      ) => Promise<Bookmark[]>
+      addBookmark: (bookmark: Omit<Bookmark, 'id' | 'createdAt'>) => Promise<Bookmark[]>
 
       removeBookmark: (id: string) => Promise<Bookmark[]>
       toggleBookmarksSidebar: () => void
 
-      onBookmarksSidebarState: (
-        callback: (isOpen: boolean) => void
-      ) => () => void
+      onBookmarksSidebarState: (callback: (isOpen: boolean) => void) => () => void
 
       getHistory: () => Promise<HistoryEntry[]>
       removeHistoryEntry: (id: string) => Promise<HistoryEntry[]>
@@ -37,4 +30,4 @@ declare global {
   }
 }
 
-export { }
+export {}
