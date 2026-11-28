@@ -1,10 +1,9 @@
 {
   "name": "orbit",
   "version": "1.0.0",
-  "description": "A minimal Electron application with TypeScript",
+  "description": "A fast, private, minimal web browser built with Electron",
   "main": "./out/main/index.js",
-  "author": "example.com",
-  "homepage": "https://electron-vite.org",
+  "author": "Mayank Narula",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
@@ -13,6 +12,7 @@
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:e2e": "npm run build && playwright test",
     "start": "electron-vite preview",
     "dev": "electron-vite dev",
     "build": "npm run typecheck && electron-vite build",
@@ -23,13 +23,13 @@
     "build:linux": "npm run build && electron-builder --linux"
   },
   "dependencies": {
-    "@electron-toolkit/utils": "^4.0.0",
-    "electron-updater": "^6.8.9"
+    "@electron-toolkit/utils": "^4.0.0"
   },
   "devDependencies": {
     "@electron-toolkit/eslint-config-prettier": "^3.0.1",
     "@electron-toolkit/eslint-config-ts": "^4.0.0",
     "@electron-toolkit/tsconfig": "^2.0.0",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^24.19.2",
     "@vitest/coverage-v8": "^4.0.0",
     "electron": "^44.7.2",

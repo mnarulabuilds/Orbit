@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ws://localhost:*; base-uri 'none'; form-action 'none'"
+    />
+    <title>Can’t reach this page</title>
+  </head>
+  <body>
+    <main class="error">
+      <div class="error-icon" aria-hidden="true">◌</div>
+      <h1 id="error-title">This site can’t be reached</h1>
+      <p id="error-message"></p>
+      <p id="error-url" class="error-url"></p>
+      <p class="error-actions">
+        <a id="error-retry" class="button" hidden>Try again</a>
+      </p>
+      <p id="error-code" class="error-code"></p>
+    </main>
+    <script type="module" src="/src/error/main.ts"></script>
+  </body>
+</html>

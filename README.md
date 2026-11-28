@@ -1,54 +1,80 @@
-# orbit
+# Orbit
 
-A minimal Electron application with TypeScript
+A fast, private, minimal web browser built with Electron and TypeScript.
 
-## Recommended IDE Setup
+## Features
 
-- [VSCode](https://code.visualstudio.com/) + [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) + [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
+- **Tabs**: drag to reorder, pin, duplicate, middle-click to close, reopen closed tabs, and restore your tabs on the next launch.
+- **Smart address bar**: type an address (`example.com`, `localhost:3000`, `192.168.1.1`) or a search, with suggestions from your bookmarks and history.
+- **Bookmarks, history, downloads and settings** in one sidebar.
+- **Find in page**, **zoom**, a **right-click menu** for pages and links, and friendly **error pages**.
+- **Private windows** that keep no history and forget cookies and site data when closed.
+- **Per-site permission prompts** for camera, microphone, location, notifications and more, with remembered choices you can reset in Settings.
+- A choice of **search engine**: Google, DuckDuckGo, Bing or Brave Search.
 
-## Project Setup
+## Keyboard shortcuts
 
-### Install
+| Action                          | macOS          | Windows / Linux                  |
+| ------------------------------- | -------------- | -------------------------------- |
+| New tab / window                | ⌘T / ⌘N        | Ctrl+T / Ctrl+N                  |
+| New private window              | ⇧⌘N            | Ctrl+Shift+N                     |
+| Close tab / reopen closed tab   | ⌘W / ⇧⌘T       | Ctrl+W / Ctrl+Shift+T            |
+| Next / previous tab             | ⌃Tab / ⌃⇧Tab   | Ctrl+Tab / Ctrl+Shift+Tab        |
+| Go to tab 1–8 / last tab        | ⌘1–⌘8 / ⌘9     | Ctrl+1–Ctrl+8 / Ctrl+9           |
+| Focus address bar               | ⌘L             | Ctrl+L, Alt+D, F6                |
+| Back / forward                  | ⌘[ / ⌘]        | Alt+← / Alt+→                    |
+| Reload / force reload           | ⌘R / ⇧⌘R       | Ctrl+R or F5 / Ctrl+Shift+R      |
+| Find / next / previous          | ⌘F / ⌘G / ⇧⌘G  | Ctrl+F / Ctrl+G or F3 / Shift+F3 |
+| Zoom in / out / reset           | ⌘= / ⌘- / ⌘0   | Ctrl+= / Ctrl+- / Ctrl+0         |
+| Bookmark this page              | ⌘D             | Ctrl+D                           |
+| Bookmarks / history / downloads | ⇧⌘O / ⌘Y / ⇧⌘J | Ctrl+Shift+O / Ctrl+H / Ctrl+J   |
+| Settings                        | ⌘,             | Ctrl+,                           |
+| Developer tools                 | ⌥⌘I or F12     | Ctrl+Shift+I or F12              |
 
-```bash
-$ npm install
-```
-
-### Development
-
-```bash
-$ npm run dev
-```
-
-### Tests
-
-```bash
-$ npm test
-$ npm run test:coverage
-```
-
-Coverage reports are written to `coverage/`. The project-wide coverage target is
-above 80% for statements, branches, functions, and lines, enforced by the test
-command.
-
-### Security defaults
-
-Orbit's browser views use sandboxed, context-isolated preloads without Node
-integration. Web content does not receive Orbit's privileged preload API.
-Browser permissions are denied by default, and app UI pages use a restrictive
-Content Security Policy. IPC operations for bookmarks and history are limited
-to their respective Orbit UI views.
-See [SECURITY.md](./SECURITY.md) for the trust boundaries and known limitations.
-
-### Build
+## Development
 
 ```bash
-# For windows
-$ npm run build:win
-
-# For macOS
-$ npm run build:mac
-
-# For Linux
-$ npm run build:linux
+npm install        # install dependencies
+npm run dev        # run Orbit with hot reload
+npm run lint       # ESLint + Prettier
+npm run typecheck  # TypeScript, main and renderer
+npm test           # unit tests
+npm run test:coverage  # unit tests with coverage (80% minimum)
+npm run test:e2e   # build, then drive the real app with Playwright
 ```
+
+On Linux without a display, run end-to-end tests with `xvfb-run -a npm run test:e2e`.
+
+### How the code is organized
+
+```
+src/
+  main/            Electron main process
+    app.ts           startup, windows, IPC handlers and their permission checks
+    orbit-window.ts  one browser window: tabs, sidebar, suggestions, find, zoom
+    shortcuts.ts     every keyboard shortcut, used by the menus and key handling
+    menus.ts         app, toolbar, tab and page context menus
+    permissions.ts   per-site permission prompts
+    downloads.ts     download saving and tracking
+    services/        bookmarks, history, settings and session, stored as JSON
+  preload/         the narrow API Orbit's own pages use (never given to websites)
+  renderer/        Orbit's UI pages: toolbar, sidebar, suggestions popup, error page
+  shared/          types, IPC channel map, address parsing and validation
+e2e/               Playwright tests against the built app
+```
+
+All IPC channels and their payload types are listed in `src/shared/ipc.ts`. The main process checks which Orbit page sent each message and validates every payload.
+
+## Building installers
+
+```bash
+npm run build:mac
+npm run build:win
+npm run build:linux
+```
+
+Builds are not code-signed yet, so macOS Gatekeeper and Windows SmartScreen will warn when the app is first opened. See `electron-builder.yml` for where to add signing later.
+
+## Security
+
+See [SECURITY.md](./SECURITY.md) for Orbit's trust boundaries, defaults and known limitations.

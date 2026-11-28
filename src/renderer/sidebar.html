@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' ws://localhost:*; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'"
+    />
+    <title>Orbit Sidebar</title>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <div>
+          <h1 id="sidebar-title">Bookmarks</h1>
+          <p id="sidebar-subtitle"></p>
+        </div>
+        <button id="close-sidebar" class="close-button" type="button" aria-label="Close sidebar">
+          ×
+        </button>
+      </header>
+
+      <nav class="sidebar-tabs" aria-label="Sidebar panels">
+        <button type="button" data-panel="bookmarks">Bookmarks</button>
+        <button type="button" data-panel="history">History</button>
+        <button type="button" data-panel="downloads">Downloads</button>
+        <button type="button" data-panel="settings">Settings</button>
+      </nav>
+
+      <main id="panel" class="panel"></main>
+    </aside>
+
+    <script type="module" src="/src/sidebar/main.ts"></script>
+  </body>
+</html>

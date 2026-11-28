@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' ws://localhost:*; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-src 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' ws://localhost:*; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'"
     />
     <title>Orbit</title>
   </head>
@@ -13,59 +13,47 @@
   <body>
     <div class="browser-shell">
       <div class="tab-strip">
+        <span class="brand-mark" aria-hidden="true">◉</span>
+        <span id="private-badge" class="private-badge" hidden>Private</span>
         <div id="tabs" class="tabs" role="tablist" aria-label="Browser tabs"></div>
-
-        <button id="new-tab" class="new-tab" title="New tab" aria-label="New tab">+</button>
+        <button id="new-tab" class="new-tab" type="button" title="New tab" aria-label="New tab">
+          +
+        </button>
       </div>
 
       <header class="toolbar">
-        <div class="brand">
-          <span class="brand-mark">◉</span>
-          <span>Orbit</span>
-        </div>
-
         <nav class="navigation" aria-label="Browser navigation">
-          <button id="back" class="icon-button" aria-label="Go back" title="Back">←</button>
-          <button id="forward" class="icon-button" aria-label="Go forward" title="Forward">
+          <button id="back" class="icon-button" type="button" aria-label="Go back" title="Back">
+            ←
+          </button>
+          <button
+            id="forward"
+            class="icon-button"
+            type="button"
+            aria-label="Go forward"
+            title="Forward"
+          >
             →
           </button>
-          <button id="reload" class="icon-button" aria-label="Reload" title="Reload">↻</button>
+          <button id="reload" class="icon-button" type="button" aria-label="Reload" title="Reload">
+            ↻
+          </button>
         </nav>
 
-        <div class="address-area">
-          <form id="address-form" class="address-form">
-            <span class="address-icon">⌕</span>
-
-            <input
-              id="address"
-              type="text"
-              placeholder="Search or enter an address"
-              autocomplete="off"
-              spellcheck="false"
-              aria-label="Search or enter an address"
-            />
-
-            <span id="loading" class="loading-indicator" hidden> Loading… </span>
-          </form>
-
-          <button id="history-button" title="Browsing history" aria-label="Browsing history">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="M12 7v5l3 2"></path>
-            </svg>
-            <span>History</span>
-          </button>
-
+        <form id="address-form" class="address-form" autocomplete="off">
+          <span class="address-icon" aria-hidden="true">⌕</span>
+          <input
+            id="address"
+            type="text"
+            placeholder="Search or enter an address"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search or enter an address"
+            aria-autocomplete="list"
+            aria-expanded="false"
+          />
+          <span id="loading" class="loading-indicator" aria-live="polite" hidden></span>
+          <button id="zoom" class="zoom-badge" type="button" title="Reset zoom" hidden>100%</button>
           <button
             id="bookmark-toggle"
             class="icon-button bookmark-toggle"
@@ -76,34 +64,107 @@
           >
             ☆
           </button>
+        </form>
 
+        <div class="panel-buttons">
           <button
-            id="bookmarks-toggle"
-            class="icon-button bookmarks-toggle"
+            class="icon-button"
             type="button"
-            aria-label="Show bookmarks"
-            title="Show bookmarks"
-            aria-expanded="false"
+            data-panel="bookmarks"
+            aria-label="Bookmarks"
+            title="Bookmarks"
+            aria-pressed="false"
           >
             ▤
           </button>
+          <button
+            class="icon-button"
+            type="button"
+            data-panel="history"
+            aria-label="History"
+            title="History"
+            aria-pressed="false"
+          >
+            ◷
+          </button>
+          <button
+            class="icon-button downloads-button"
+            type="button"
+            data-panel="downloads"
+            aria-label="Downloads"
+            title="Downloads"
+            aria-pressed="false"
+          >
+            ⤓<span id="downloads-badge" class="badge" hidden>0</span>
+          </button>
+          <button
+            id="app-menu"
+            class="icon-button"
+            type="button"
+            aria-label="Orbit menu"
+            title="Orbit menu"
+            aria-haspopup="menu"
+          >
+            ⋮
+          </button>
         </div>
-
-        <section id="bookmarks-panel" class="bookmarks-panel" aria-label="Bookmarks" hidden>
-          <div class="bookmarks-header">
-            <span>Bookmarks</span>
-            <span id="bookmarks-count" class="bookmarks-count">0</span>
-          </div>
-
-          <div id="bookmarks-list" class="bookmarks-list"></div>
-
-          <p id="bookmarks-empty" class="bookmarks-empty">
-            Your favorite websites will appear here.
-          </p>
-        </section>
       </header>
+
+      <div id="find-bar" class="bar find-bar" role="search" hidden>
+        <input
+          id="find-input"
+          type="text"
+          placeholder="Find in page"
+          aria-label="Find in page"
+          spellcheck="false"
+        />
+        <span id="find-count" class="find-count" aria-live="polite"></span>
+        <button
+          id="find-previous"
+          class="icon-button small"
+          type="button"
+          aria-label="Previous match"
+          title="Previous match"
+        >
+          ↑
+        </button>
+        <button
+          id="find-next"
+          class="icon-button small"
+          type="button"
+          aria-label="Next match"
+          title="Next match"
+        >
+          ↓
+        </button>
+        <button
+          id="find-close"
+          class="icon-button small"
+          type="button"
+          aria-label="Close find bar"
+          title="Close"
+        >
+          ×
+        </button>
+      </div>
+
+      <div
+        id="permission-bar"
+        class="bar permission-bar"
+        role="alertdialog"
+        aria-live="assertive"
+        hidden
+      >
+        <span id="permission-text" class="permission-text"></span>
+        <label class="permission-remember">
+          <input id="permission-remember" type="checkbox" checked />
+          Remember for this site
+        </label>
+        <button id="permission-block" class="text-button" type="button">Block</button>
+        <button id="permission-allow" class="text-button primary" type="button">Allow</button>
+      </div>
     </div>
 
-    <script type="module" src="/src/renderer.ts"></script>
+    <script type="module" src="/src/chrome/main.ts"></script>
   </body>
 </html>

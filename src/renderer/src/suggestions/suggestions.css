@@ -1,0 +1,75 @@
+:root {
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.suggestions {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid #e1e3e9;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgb(25 30 50 / 14%);
+  color: #20232b;
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: default;
+}
+
+.suggestion:hover,
+.suggestion.selected {
+  background: #eef0fd;
+}
+
+.suggestion-icon {
+  width: 18px;
+  flex: 0 0 18px;
+  color: #6b7083;
+  text-align: center;
+}
+
+.suggestion[data-kind='bookmark'] .suggestion-icon {
+  color: #e5a642;
+}
+
+.suggestion-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestion-detail {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: #6b7083;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestion-detail::before {
+  content: '— ';
+}

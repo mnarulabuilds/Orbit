@@ -1,77 +1,74 @@
 import { app } from 'electron'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import path from 'node:path'
+import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import type { Bookmark } from '../../preload/types'
+import { JsonStore } from './json-store'
+import { isAllowedWebURL } from '../../shared/address'
+import { isBookmark, parseList } from '../../shared/validate'
+import type { Bookmark, NewBookmark } from '../../shared/types'
 
-const getBookmarksPath = (): string => path.join(app.getPath('userData'), 'bookmarks.json')
+type Listener = (bookmarks: Bookmark[]) => void
 
-async function ensureStorageDirectory(): Promise<void> {
-  await mkdir(app.getPath('userData'), { recursive: true })
+const MAX_TITLE_LENGTH = 500
+const MAX_URL_LENGTH = 8192
+
+export const bookmarkStore = new JsonStore<Bookmark[]>({
+  path: () => join(app.getPath('userData'), 'bookmarks.json'),
+  parse: (raw) => parseList(raw, isBookmark),
+  fallback: () => []
+})
+
+const listeners = new Set<Listener>()
+
+export function onBookmarksChanged(listener: Listener): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+function notify(bookmarks: Bookmark[]): Bookmark[] {
+  for (const listener of listeners) listener(bookmarks)
+  return bookmarks
 }
 
 export async function getBookmarks(): Promise<Bookmark[]> {
-  await ensureStorageDirectory()
-
-  try {
-    const contents = await readFile(getBookmarksPath(), 'utf-8')
-    const parsed: unknown = JSON.parse(contents)
-
-    if (!Array.isArray(parsed)) {
-      return []
-    }
-
-    return parsed as Bookmark[]
-  } catch (error) {
-    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
-      return []
-    }
-
-    throw error
-  }
+  return [...(await bookmarkStore.read())]
 }
 
-export async function addBookmark(input: Omit<Bookmark, 'id' | 'createdAt'>): Promise<Bookmark[]> {
-  const url = new URL(input.url)
-
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+export async function addBookmark(input: NewBookmark): Promise<Bookmark[]> {
+  if (input.url.length > MAX_URL_LENGTH || !isAllowedWebURL(input.url)) {
     throw new Error('Only HTTP and HTTPS URLs can be bookmarked.')
   }
 
-  const bookmarks = await getBookmarks()
-  const existing = bookmarks.find((bookmark) => bookmark.url === url.href)
+  const url = new URL(input.url)
+  let changed = false
 
-  if (existing) {
-    return bookmarks
-  }
+  const updated = await bookmarkStore.update((bookmarks) => {
+    if (bookmarks.some((bookmark) => bookmark.url === url.href)) return bookmarks
 
-  const bookmark: Bookmark = {
-    id: randomUUID(),
-    title: input.title.trim() || url.hostname,
-    url: url.href,
-    favicon: input.favicon,
-    createdAt: Date.now()
-  }
+    changed = true
 
-  const updated = [...bookmarks, bookmark]
-  await saveBookmarks(updated)
+    return [
+      ...bookmarks,
+      {
+        id: randomUUID(),
+        title: input.title.trim().slice(0, MAX_TITLE_LENGTH) || url.hostname,
+        url: url.href,
+        favicon: input.favicon && isAllowedWebURL(input.favicon) ? input.favicon : null,
+        createdAt: Date.now()
+      }
+    ]
+  })
 
-  return updated
+  return changed ? notify([...updated]) : [...updated]
 }
 
 export async function removeBookmark(id: string): Promise<Bookmark[]> {
-  const bookmarks = await getBookmarks()
-  const updated = bookmarks.filter((bookmark) => bookmark.id !== id)
+  let changed = false
 
-  if (updated.length !== bookmarks.length) {
-    await saveBookmarks(updated)
-  }
+  const updated = await bookmarkStore.update((bookmarks) => {
+    const remaining = bookmarks.filter((bookmark) => bookmark.id !== id)
+    changed = remaining.length !== bookmarks.length
+    return changed ? remaining : bookmarks
+  })
 
-  return updated
-}
-
-async function saveBookmarks(bookmarks: Bookmark[]): Promise<void> {
-  await ensureStorageDirectory()
-
-  await writeFile(getBookmarksPath(), JSON.stringify(bookmarks, null, 2), 'utf-8')
+  return changed ? notify([...updated]) : [...updated]
 }

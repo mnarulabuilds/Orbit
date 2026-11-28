@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      # Electron ships Chromium security fixes; keep it in its own PR so it
+      # is easy to spot and merge quickly.
+      electron:
+        patterns:
+          - electron
+      build-and-test-tools:
+        patterns:
+          - '*'
+        exclude-patterns:
+          - electron
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

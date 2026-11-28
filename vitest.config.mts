@@ -6,7 +6,15 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.test.ts', 'src/preload/index.d.ts'],
+      exclude: [
+        'src/**/*.test.ts',
+        'src/**/*.d.ts',
+        // Test helpers
+        'src/test/**',
+        'src/renderer/src/test-api.ts',
+        // Two-line entry point; startup is covered through app.ts and e2e tests.
+        'src/main/index.ts'
+      ],
       reporter: ['text', 'html', 'lcov'],
       thresholds: {
         branches: 80,

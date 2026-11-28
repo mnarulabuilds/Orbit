@@ -1,6 +1,8 @@
 import { resolve } from 'path'
 import { defineConfig } from 'electron-vite'
 
+const page = (name: string): string => resolve(__dirname, `src/renderer/${name}.html`)
+
 export default defineConfig({
   main: {},
   preload: {},
@@ -8,9 +10,10 @@ export default defineConfig({
     build: {
       rollupOptions: {
         input: {
-          index: resolve(__dirname, 'src/renderer/index.html'),
-          'bookmarks-sidebar': resolve(__dirname, 'src/renderer/bookmarks-sidebar.html'),
-          history: resolve(__dirname, 'src/renderer/history.html')
+          index: page('index'),
+          sidebar: page('sidebar'),
+          suggestions: page('suggestions'),
+          error: page('error')
         }
       }
     }
