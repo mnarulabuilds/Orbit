@@ -220,6 +220,7 @@ function createFakes() {
     getName = vi.fn(() => 'orbit')
     getPath = vi.fn(() => '/tmp/orbit-test')
     requestSingleInstanceLock = vi.fn(() => this.hasLock)
+    dock = { setIcon: vi.fn() }
   }
 
   const app = new FakeApp()

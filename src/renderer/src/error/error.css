@@ -23,10 +23,13 @@ body {
 }
 
 .error-icon {
-  margin-bottom: 12px;
-  color: #5c63e8;
-  font-size: 48px;
-  line-height: 1;
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 16px;
+  /* Muted, since something went wrong. */
+  filter: grayscale(0.6);
+  opacity: 0.85;
 }
 
 h1 {

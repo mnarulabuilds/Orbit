@@ -936,10 +936,17 @@ describe('OrbitWindow lifecycle', () => {
     expect(window.focus).toHaveBeenCalled()
   })
 
-  it('uses the Linux icon and private window styling', () => {
+  it('uses the Orbit icon and private window styling', () => {
     setup({ isPrivate: true })
     const window = FakeBrowserWindow.instances.at(-1)!
 
     expect(window.options).toMatchObject({ icon: 'icon.png', title: 'Orbit — Private' })
+
+    setup({}, makeHost({ platform: 'win32' }))
+    expect(FakeBrowserWindow.instances.at(-1)!.options.icon).toBe('icon.png')
+
+    // macOS uses the app bundle's icon instead of a window icon.
+    setup({}, makeHost({ platform: 'darwin' }))
+    expect(FakeBrowserWindow.instances.at(-1)!.options.icon).toBeUndefined()
   })
 })

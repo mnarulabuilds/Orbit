@@ -6,6 +6,7 @@ files:
   - '!**/.vscode/*'
   - '!src/*'
   - '!e2e/*'
+  - '!scripts/*'
   - '!{coverage,playwright-report,test-results}/*'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{vitest.config.mts,playwright.config.ts}'

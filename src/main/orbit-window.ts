@@ -152,7 +152,8 @@ export class OrbitWindow {
       title: this.isPrivate ? 'Orbit — Private' : 'Orbit',
       backgroundColor: this.isPrivate ? '#1d1f27' : '#f4f5f8',
       autoHideMenuBar: true,
-      ...(host.platform === 'linux' ? { icon } : {}),
+      // macOS takes the icon from the app bundle (or the Dock icon set at startup).
+      ...(host.platform === 'darwin' ? {} : { icon }),
       webPreferences: uiWebPreferences()
     })
 

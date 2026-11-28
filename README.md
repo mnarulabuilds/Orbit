@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="build/icon.png" alt="Orbit" width="128" height="128" />
+</p>
+
 # Orbit
 
 A fast, private, minimal web browser built with Electron and TypeScript.
@@ -74,6 +78,14 @@ npm run build:linux
 ```
 
 Builds are not code-signed yet, so macOS Gatekeeper and Windows SmartScreen will warn when the app is first opened. See `electron-builder.yml` for where to add signing later.
+
+## App icon
+
+The icon's sources are the SVGs in `build/icon-source/`. There is a full-size version for each platform and a simplified one for 16–48 px. The toolbar logo is `src/renderer/assets/orbit-logo.svg`. After editing a source, regenerate the PNG, ICNS and ICO files (needs `rsvg-convert` and Pillow):
+
+```bash
+python3 scripts/generate-icons.py
+```
 
 ## Security
 

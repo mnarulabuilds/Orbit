@@ -4,8 +4,10 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('electron', async () => (await import('../test/fake-electron')).electronModule)
+const toolkit = vi.hoisted(() => ({ is: { dev: false } }))
+
 vi.mock('@electron-toolkit/utils', () => ({
-  is: { dev: false },
+  is: toolkit.is,
   electronApp: { setAppUserModelId: vi.fn() }
 }))
 vi.mock('../../resources/icon.png?asset', () => ({ default: 'icon.png' }))
@@ -85,6 +87,23 @@ describe('startup', () => {
 
     const menu = Menu.setApplicationMenu.mock.calls[0][0] as { template: { label?: string }[] }
     expect(menu.template[0].label).toBe('orbit')
+  })
+
+  it('shows the Orbit icon in the Dock during macOS development only', async () => {
+    Object.defineProperty(process, 'platform', { value: 'darwin' })
+    await start()
+    expect(app.dock.setIcon).not.toHaveBeenCalled()
+
+    app.emit('before-quit')
+    resetFakes()
+    toolkit.is.dev = true
+
+    try {
+      await start()
+      expect(app.dock.setIcon).toHaveBeenCalledWith('icon.png')
+    } finally {
+      toolkit.is.dev = false
+    }
   })
 
   it('quits when another instance is already running', async () => {

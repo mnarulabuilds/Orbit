@@ -1,6 +1,7 @@
 import { BrowserWindow, Menu, app, ipcMain, session } from 'electron'
 import { electronApp, is } from '@electron-toolkit/utils'
 import { randomUUID } from 'node:crypto'
+import icon from '../../resources/icon.png?asset'
 import { isAllowedWebURL } from '../shared/address'
 import type { InvokeChannel, InvokeChannels, SendChannel, SendChannels } from '../shared/ipc'
 import {
@@ -473,6 +474,10 @@ export async function startOrbit(): Promise<void> {
   await app.whenReady()
 
   electronApp.setAppUserModelId('com.orbit.browser')
+
+  // Packaged builds take the Dock icon from the app bundle; during development
+  // Electron would otherwise show its own icon.
+  if (process.platform === 'darwin' && is.dev) app.dock?.setIcon(icon)
 
   const [settings] = await Promise.all([
     loadSettings(),

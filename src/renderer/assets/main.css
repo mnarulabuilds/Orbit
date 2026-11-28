@@ -76,15 +76,11 @@ input {
 }
 
 .brand-mark {
-  display: grid;
+  display: block;
   width: 24px;
   height: 24px;
   flex: 0 0 24px;
-  place-items: center;
-  border-radius: 7px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 15px;
+  -webkit-user-drag: none;
 }
 
 .private-badge {
