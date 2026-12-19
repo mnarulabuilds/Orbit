@@ -20,7 +20,9 @@ export function startSite(): Promise<{ server: Server; origin: string }> {
       '<title>Popup Opener</title><a id="open" href="/second" target="_blank">open in new window</a>',
     '/notify':
       '<title>Notify</title><button id="ask" onclick="Notification.requestPermission().then(r => document.title = r)">ask</button>',
-    '/ua': '<title>UA</title><script>document.title = navigator.userAgent</script>'
+    '/ua': '<title>UA</title><script>document.title = navigator.userAgent</script>',
+    '/file-link':
+      '<title>File Link</title><a id="file" href="file:///etc/passwd">open local file</a>'
   }
 
   const server = createServer((request, response) => {

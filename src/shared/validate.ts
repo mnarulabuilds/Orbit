@@ -59,7 +59,8 @@ export function parseList<T>(raw: unknown, guard: (value: unknown) => value is T
 
 export const DEFAULT_SETTINGS: Settings = {
   searchEngine: DEFAULT_SEARCH_ENGINE,
-  restoreSession: true
+  restoreSession: true,
+  allowDevTools: false
 }
 
 export function parseSettings(raw: unknown): Settings {
@@ -72,7 +73,11 @@ export function parseSettings(raw: unknown): Settings {
     restoreSession:
       typeof value.restoreSession === 'boolean'
         ? value.restoreSession
-        : DEFAULT_SETTINGS.restoreSession
+        : DEFAULT_SETTINGS.restoreSession,
+    allowDevTools:
+      typeof value.allowDevTools === 'boolean'
+        ? value.allowDevTools
+        : DEFAULT_SETTINGS.allowDevTools
   }
 }
 
@@ -90,6 +95,11 @@ export function parseSettingsPatch(raw: unknown): Partial<Settings> {
   if ('restoreSession' in raw) {
     if (typeof raw.restoreSession !== 'boolean') throw new Error('Invalid restore setting.')
     patch.restoreSession = raw.restoreSession
+  }
+
+  if ('allowDevTools' in raw) {
+    if (typeof raw.allowDevTools !== 'boolean') throw new Error('Invalid developer tools setting.')
+    patch.allowDevTools = raw.allowDevTools
   }
 
   return patch

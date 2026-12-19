@@ -48,6 +48,7 @@ export type WindowHost = {
   openWindow: (options: { isPrivate: boolean }) => void
   cancelPermissionPrompts: (contents: Electron.WebContents) => void
   permissionPrompts: (window: OrbitWindow) => PermissionPrompt[]
+  devToolsAllowed: () => boolean
   onStateChanged: (window: OrbitWindow) => void
   onClosing: (window: OrbitWindow) => void
   onClosed: (window: OrbitWindow) => void
@@ -106,12 +107,13 @@ function hostnameOf(url: string): string {
   }
 }
 
-const uiWebPreferences = (): Electron.WebPreferences => ({
+const uiWebPreferences = (devTools: boolean): Electron.WebPreferences => ({
   preload: join(__dirname, '../preload/index.js'),
   contextIsolation: true,
   nodeIntegration: false,
   sandbox: true,
-  webSecurity: true
+  webSecurity: true,
+  devTools
 })
 
 /**
@@ -154,7 +156,7 @@ export class OrbitWindow {
       autoHideMenuBar: true,
       // macOS takes the icon from the app bundle (or the Dock icon set at startup).
       ...(host.platform === 'darwin' ? {} : { icon }),
-      webPreferences: uiWebPreferences()
+      webPreferences: uiWebPreferences(host.devToolsAllowed())
     })
 
     const chrome = this.window.webContents
@@ -347,7 +349,8 @@ export class OrbitWindow {
         nodeIntegration: false,
         sandbox: true,
         webSecurity: true,
-        spellcheck: true
+        spellcheck: true,
+        devTools: this.host.devToolsAllowed()
       }
     })
     view.setBackgroundColor('#ffffff')
@@ -817,7 +820,9 @@ export class OrbitWindow {
 
   openSidebar(panel: SidebarPanel): void {
     if (!this.sidebarView) {
-      this.sidebarView = new WebContentsView({ webPreferences: uiWebPreferences() })
+      this.sidebarView = new WebContentsView({
+        webPreferences: uiWebPreferences(this.host.devToolsAllowed())
+      })
       this.prepareUIContents(this.sidebarView.webContents, 'sidebar')
       void loadOrbitPage(this.sidebarView.webContents, 'sidebar')
     }
@@ -860,7 +865,9 @@ export class OrbitWindow {
     }
 
     if (!this.suggestionsView) {
-      this.suggestionsView = new WebContentsView({ webPreferences: uiWebPreferences() })
+      this.suggestionsView = new WebContentsView({
+        webPreferences: uiWebPreferences(this.host.devToolsAllowed())
+      })
       this.suggestionsView.setBackgroundColor('#00000000')
       this.prepareUIContents(this.suggestionsView.webContents, 'suggestions')
       void loadOrbitPage(this.suggestionsView.webContents, 'suggestions')
@@ -995,7 +1002,7 @@ export class OrbitWindow {
       case 'openSettings':
         return this.openSidebar('settings')
       case 'devTools':
-        active?.contents.toggleDevTools()
+        if (this.host.devToolsAllowed()) active?.contents.toggleDevTools()
         return
       default: {
         const match = /^selectTab(\d)$/.exec(action)
@@ -1013,6 +1020,7 @@ export class OrbitWindow {
   }
 
   inspectUI(): void {
+    if (!this.host.devToolsAllowed()) return
     this.window.webContents.openDevTools({ mode: 'detach' })
   }
 
@@ -1039,7 +1047,9 @@ export class OrbitWindow {
       reload: () => contents.reload(),
       bookmarkPage: () =>
         this.host.toggleBookmark({ url: tab.url, title: tab.title, favicon: tab.favicon }),
-      inspect: (x, y) => contents.inspectElement(x, y)
+      inspect: (x, y) => {
+        if (this.host.devToolsAllowed()) contents.inspectElement(x, y)
+      }
     })
 
     if (template.length > 0) {

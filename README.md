@@ -40,6 +40,7 @@ A fast, private, minimal web browser built with Electron and TypeScript.
 ```bash
 npm install        # install dependencies
 npm run dev        # run Orbit with hot reload
+npm start          # preview the production build
 npm run lint       # ESLint + Prettier
 npm run typecheck  # TypeScript, main and renderer
 npm test           # unit tests
@@ -48,6 +49,8 @@ npm run test:e2e   # build, then drive the real app with Playwright
 ```
 
 On Linux without a display, run end-to-end tests with `xvfb-run -a npm run test:e2e`.
+
+`npm run dev` is the local loop. `npm start` (`electron-vite preview`) launches the already-built app.
 
 ### How the code is organized
 
@@ -77,7 +80,19 @@ npm run build:win
 npm run build:linux
 ```
 
-Builds are not code-signed yet, so macOS Gatekeeper and Windows SmartScreen will warn when the app is first opened. See `electron-builder.yml` for where to add signing later.
+`npm run build:unpack` produces an unpacked app directory for local inspection.
+
+Builds are not code-signed yet, so macOS Gatekeeper and Windows SmartScreen will warn when the app is first opened.
+
+### Signing and notarization checklist
+
+1. Obtain a Developer ID Application certificate (macOS) and/or a Windows Authenticode certificate.
+2. Export the certificate and set `CSC_LINK` and `CSC_KEY_PASSWORD` in the release environment. Do not commit the certificate or password.
+3. For macOS notarization, set `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, and `APPLE_TEAM_ID`.
+4. In `electron-builder.yml`, set `mac.notarize` to `true` once those secrets exist.
+5. Confirm hardened runtime entitlements in `build/entitlements.mac.plist`.
+6. Build on the target OS, then verify Gatekeeper (`spctl --assess --verbose`) or SmartScreen on a clean machine.
+7. Keep unsigned artifacts labeled as development builds until the checklist is complete.
 
 ## App icon
 
@@ -90,3 +105,7 @@ python3 scripts/generate-icons.py
 ## Security
 
 See [SECURITY.md](./SECURITY.md) for Orbit's trust boundaries, defaults and known limitations.
+
+## License
+
+[MIT](LICENSE)

@@ -92,6 +92,19 @@ describe('error page', () => {
   })
 })
 
+describe('production UI CSP', () => {
+  it.each(['index', 'sidebar', 'suggestions', 'error'] as const)(
+    'keeps websocket loopback out of %s.html',
+    async (page) => {
+      const { readFile } = await import('node:fs/promises')
+      const { join } = await import('node:path')
+      const html = await readFile(join(__dirname, '..', `${page}.html`), 'utf-8')
+      expect(html).toContain('Content-Security-Policy')
+      expect(html).not.toContain('ws://localhost')
+    }
+  )
+})
+
 describe('DOM and format helpers', () => {
   it('builds elements and requires existing ones', () => {
     const element = el('a', { className: 'x', text: 'hi', title: 't', attrs: { href: '#' } }, ['!'])

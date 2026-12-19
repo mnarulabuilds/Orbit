@@ -296,15 +296,24 @@ describe('settings service', () => {
     const listener = vi.fn()
     onSettingsChanged(listener)
 
-    expect(await loadSettings()).toEqual({ searchEngine: 'google', restoreSession: true })
+    expect(await loadSettings()).toEqual({
+      searchEngine: 'google',
+      restoreSession: true,
+      allowDevTools: false
+    })
 
     await updateSettings({ searchEngine: 'duckduckgo' })
 
     expect(currentSettings().searchEngine).toBe('duckduckgo')
-    expect(listener).toHaveBeenCalledWith({ searchEngine: 'duckduckgo', restoreSession: true })
+    expect(listener).toHaveBeenCalledWith({
+      searchEngine: 'duckduckgo',
+      restoreSession: true,
+      allowDevTools: false
+    })
     expect(await readJSON('settings.json')).toEqual({
       searchEngine: 'duckduckgo',
-      restoreSession: true
+      restoreSession: true,
+      allowDevTools: false
     })
   })
 

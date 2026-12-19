@@ -391,7 +391,8 @@ describe('toolbar and sidebar features', () => {
 
     expect(await invokeFrom(sidebar, 'settings:get')).toEqual({
       searchEngine: 'google',
-      restoreSession: true
+      restoreSession: true,
+      allowDevTools: false
     })
     expect(await invokeFrom(sidebar, 'settings:update', { searchEngine: 'bing' })).toMatchObject({
       searchEngine: 'bing'

@@ -378,8 +378,16 @@ describe('settings panel', () => {
     expect(mocked.removeSitePermission).toHaveBeenCalledWith('https://a.test', 'media:video')
     expect($$('.item')).toHaveLength(2)
 
-    emit('settings:changed', { searchEngine: 'bing', restoreSession: true })
+    const devTools = $<HTMLInputElement>('#allow-devtools')
+    expect(devTools.checked).toBe(false)
+    devTools.checked = true
+    devTools.dispatchEvent(new Event('change'))
+    await settle()
+    expect(mocked.updateSettings).toHaveBeenLastCalledWith({ allowDevTools: true })
+
+    emit('settings:changed', { searchEngine: 'bing', restoreSession: true, allowDevTools: true })
     expect(engine.value).toBe('bing')
+    expect(devTools.checked).toBe(true)
 
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     mocked.updateSettings.mockRejectedValueOnce(new Error('x'))
@@ -393,7 +401,7 @@ describe('settings panel', () => {
 
     mocked.getSettings.mockRejectedValueOnce(new Error('z'))
     await show(emit, 'bookmarks')
-    emit('settings:changed', { searchEngine: 'google', restoreSession: true })
+    emit('settings:changed', { searchEngine: 'google', restoreSession: true, allowDevTools: false })
     expect(engine.value).toBe('bing')
     await show(emit, 'settings')
     expect(error).toHaveBeenCalledTimes(3)

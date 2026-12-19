@@ -9,10 +9,17 @@ const electron = vi.hoisted(() => ({
     openPath: vi.fn(async () => ''),
     showItemInFolder: vi.fn()
   },
+  dialog: {
+    showMessageBox: vi.fn(async () => ({ response: 0 }))
+  },
   dev: { value: false }
 }))
 
-vi.mock('electron', () => ({ app: { getPath: () => tmpdir() }, shell: electron.shell }))
+vi.mock('electron', () => ({
+  app: { getPath: () => tmpdir() },
+  shell: electron.shell,
+  dialog: electron.dialog
+}))
 vi.mock('@electron-toolkit/utils', () => ({
   is: {
     get dev() {
@@ -22,7 +29,7 @@ vi.mock('@electron-toolkit/utils', () => ({
 }))
 
 import type { MenuItemConstructorOptions } from 'electron'
-import { DownloadManager } from './downloads'
+import { DownloadManager, isDangerousDownloadName } from './downloads'
 import {
   buildApplicationMenu,
   buildPageContextMenu,
@@ -274,6 +281,7 @@ describe('menus', () => {
       platform: 'linux' as const,
       appName: 'Orbit',
       isDev: true,
+      allowDevTools: true,
       run,
       inspectOrbitUI: inspect
     }
@@ -300,6 +308,10 @@ describe('menus', () => {
     expect(
       buildToolbarMenu({ ...options, platform: 'darwin' }).some((item) => item.role === 'quit')
     ).toBe(false)
+
+    const locked = buildToolbarMenu({ ...options, isDev: false, allowDevTools: false })
+    expect(locked.some((item) => item.label === 'Developer Tools')).toBe(false)
+    expect(locked.some((item) => item.label === 'Inspect Orbit UI')).toBe(false)
   })
 })
 
@@ -487,6 +499,47 @@ describe('DownloadManager', () => {
 
     electron.shell.openPath.mockResolvedValueOnce('No application')
     await expect(manager.perform(info.id, 'open')).rejects.toThrow('No application')
+  })
+
+  it('asks before opening executable or script downloads', async () => {
+    expect(isDangerousDownloadName('setup.exe')).toBe(true)
+    expect(isDangerousDownloadName('notes.txt')).toBe(false)
+
+    const denied = vi.fn(async () => false)
+    const manager = new DownloadManager(() => folder, denied)
+    const item = new FakeDownloadItem('setup.exe')
+    const info = manager.track(item as never)
+    item.emit('done', {}, 'completed')
+
+    await manager.perform(info.id, 'open')
+    expect(denied).toHaveBeenCalledWith('setup.exe')
+    expect(electron.shell.openPath).not.toHaveBeenCalled()
+
+    const allowed = new DownloadManager(
+      () => folder,
+      async () => true
+    )
+    const exe = new FakeDownloadItem('tool.dmg')
+    const exeInfo = allowed.track(exe as never)
+    exe.emit('done', {}, 'completed')
+    await allowed.perform(exeInfo.id, 'open')
+    expect(electron.shell.openPath).toHaveBeenCalledWith(exe.savePath)
+  })
+
+  it('uses the native dialog when opening a dangerous download', async () => {
+    electron.dialog.showMessageBox.mockResolvedValueOnce({ response: 0 })
+    const manager = new DownloadManager(() => folder)
+    const item = new FakeDownloadItem('run.sh')
+    const info = manager.track(item as never)
+    item.emit('done', {}, 'completed')
+
+    await manager.perform(info.id, 'open')
+    expect(electron.dialog.showMessageBox).toHaveBeenCalled()
+    expect(electron.shell.openPath).not.toHaveBeenCalled()
+
+    electron.dialog.showMessageBox.mockResolvedValueOnce({ response: 1 })
+    await manager.perform(info.id, 'open')
+    expect(electron.shell.openPath).toHaveBeenCalledWith(item.savePath)
   })
 
   it('clears finished downloads only', () => {

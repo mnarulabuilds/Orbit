@@ -40,10 +40,15 @@ export function createTestAPI(overrides: Partial<OrbitAPI> = {}) {
     getDownloads: vi.fn(async () => []),
     downloadAction: vi.fn(async () => undefined),
     clearFinishedDownloads: vi.fn(async () => undefined),
-    getSettings: vi.fn(async () => ({ searchEngine: 'google' as const, restoreSession: true })),
+    getSettings: vi.fn(async () => ({
+      searchEngine: 'google' as const,
+      restoreSession: true,
+      allowDevTools: false
+    })),
     updateSettings: vi.fn(async (patch) => ({
       searchEngine: 'google' as const,
       restoreSession: true,
+      allowDevTools: false,
       ...patch
     })),
     getSitePermissions: vi.fn(async () => []),

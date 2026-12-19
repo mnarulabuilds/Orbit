@@ -56,8 +56,10 @@ describe('settings', () => {
     expect(parseSettings({ searchEngine: 'nope', restoreSession: 'yes' })).toEqual(DEFAULT_SETTINGS)
     expect(parseSettings({ searchEngine: 'bing', restoreSession: false })).toEqual({
       searchEngine: 'bing',
-      restoreSession: false
+      restoreSession: false,
+      allowDevTools: false
     })
+    expect(parseSettings({ allowDevTools: true })).toMatchObject({ allowDevTools: true })
   })
 
   it('validates patches strictly', () => {
@@ -65,8 +67,12 @@ describe('settings', () => {
     expect(parseSettingsPatch({ restoreSession: false, extra: 1 })).toEqual({
       restoreSession: false
     })
+    expect(parseSettingsPatch({ allowDevTools: true })).toEqual({ allowDevTools: true })
     expect(() => parseSettingsPatch('x')).toThrow()
     expect(() => parseSettingsPatch({ searchEngine: 'evil' })).toThrow('Unknown search engine.')
     expect(() => parseSettingsPatch({ restoreSession: 1 })).toThrow('Invalid restore setting.')
+    expect(() => parseSettingsPatch({ allowDevTools: 'yes' })).toThrow(
+      'Invalid developer tools setting.'
+    )
   })
 })

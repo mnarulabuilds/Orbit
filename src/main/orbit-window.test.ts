@@ -46,6 +46,7 @@ function makeHost(overrides: Partial<WindowHost> = {}): WindowHost {
     onClosing: vi.fn(),
     onClosed: vi.fn(),
     buildAppMenu: () => [{ label: 'Menu item' }],
+    devToolsAllowed: () => true,
     ...overrides
   }
 }
@@ -674,6 +675,40 @@ describe('OrbitWindow layout and panels', () => {
 
     orbit.inspectUI()
     expect(chrome.openDevTools).toHaveBeenCalledWith({ mode: 'detach' })
+  })
+
+  it('does not open developer tools when they are gated off', () => {
+    const { orbit, chrome } = setup({}, makeHost({ devToolsAllowed: () => false }))
+    const tab = orbit.activeTab!.contents as unknown as FakeWebContents
+
+    orbit.runShortcut('devTools')
+    orbit.inspectUI()
+    tab.emit(
+      'context-menu',
+      {},
+      {
+        x: 1,
+        y: 2,
+        linkURL: '',
+        srcURL: '',
+        mediaType: 'none',
+        selectionText: '',
+        isEditable: false,
+        misspelledWord: '',
+        dictionarySuggestions: [],
+        editFlags: {}
+      }
+    )
+    lastPopupItems()
+      .find((item) => item.label === 'Inspect')
+      ?.click?.()
+
+    expect(tab.toggleDevTools).not.toHaveBeenCalled()
+    expect(chrome.openDevTools).not.toHaveBeenCalled()
+    expect(tab.inspectElement).not.toHaveBeenCalled()
+    expect(FakeBrowserWindow.instances.at(-1)!.options.webPreferences).toMatchObject({
+      devTools: false
+    })
   })
 })
 

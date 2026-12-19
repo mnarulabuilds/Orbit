@@ -27,6 +27,7 @@ export function createSettingsPanel({ api, setSubtitle }: PanelContext): Panel {
   }
 
   const restoreToggle = el('input', { attrs: { id: 'restore-session', type: 'checkbox' } })
+  const devToolsToggle = el('input', { attrs: { id: 'allow-devtools', type: 'checkbox' } })
   const status = el('p', { className: 'panel-status', attrs: { role: 'status' } })
   const permissionList = el('div', { className: 'item-list' })
   const permissionEmpty = el('p', {
@@ -41,6 +42,10 @@ export function createSettingsPanel({ api, setSubtitle }: PanelContext): Panel {
       restoreToggle,
       el('span', { text: 'Reopen my tabs when Orbit starts' })
     ]),
+    el('label', { className: 'setting checkbox' }, [
+      devToolsToggle,
+      el('span', { text: 'Allow developer tools in packaged builds' })
+    ]),
     status,
     el('h2', { className: 'group-heading', text: 'Site permissions' }),
     permissionList,
@@ -50,6 +55,7 @@ export function createSettingsPanel({ api, setSubtitle }: PanelContext): Panel {
   function showSettings(settings: Settings): void {
     engineSelect.value = settings.searchEngine
     restoreToggle.checked = settings.restoreSession
+    devToolsToggle.checked = settings.allowDevTools
   }
 
   async function save(patch: Partial<Settings>): Promise<void> {
@@ -117,6 +123,10 @@ export function createSettingsPanel({ api, setSubtitle }: PanelContext): Panel {
 
   restoreToggle.addEventListener('change', () => {
     void save({ restoreSession: restoreToggle.checked })
+  })
+
+  devToolsToggle.addEventListener('change', () => {
+    void save({ allowDevTools: devToolsToggle.checked })
   })
 
   api.on('settings:changed', (settings) => {

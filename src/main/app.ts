@@ -122,7 +122,8 @@ function menuOptions(window: OrbitWindow | undefined): AppMenuOptions {
         createWindow({ isPrivate: true })
       }
     },
-    inspectOrbitUI: () => (window ?? focusedWindow())?.inspectUI()
+    inspectOrbitUI: () => (window ?? focusedWindow())?.inspectUI(),
+    allowDevTools: is.dev || currentSettings().allowDevTools
   }
 }
 
@@ -162,6 +163,7 @@ function windowHost(target: Electron.Session): WindowHost {
     activeDownloads: () => downloads.activeCount(),
     openWindow: (options) => createWindow(options),
     cancelPermissionPrompts: (contents) => permissions.cancelFor(contents),
+    devToolsAllowed: () => is.dev || currentSettings().allowDevTools,
     permissionPrompts: (window) => permissions.prompts(window),
     onStateChanged: (window) => {
       if (!window.isPrivate && !isQuitting) scheduleSessionSave(sessionSnapshot())
@@ -425,6 +427,10 @@ function broadcastChanges(): void {
 
   onSettingsChanged((settings) => {
     for (const window of openWindows()) window.sendToSidebar('settings:changed', settings)
+
+    if (process.platform === 'darwin') {
+      Menu.setApplicationMenu(Menu.buildFromTemplate(buildApplicationMenu(menuOptions(undefined))))
+    }
   })
 
   downloads.onChange((list) => {

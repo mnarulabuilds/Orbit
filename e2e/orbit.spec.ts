@@ -100,6 +100,18 @@ test('keyboard shortcuts manage tabs', async ({ orbit, chrome, site }) => {
   await expect(chrome.locator('.tab.active .tab-title-text')).toHaveText('Orbit Test Home')
 })
 
+test('blocks file: navigation from a page link', async ({ orbit, chrome, site }) => {
+  await go(chrome, `${site.origin}/file-link`)
+  await expect(chrome.locator('.tab.active .tab-title-text')).toHaveText('File Link')
+
+  const page = orbit.windows().find((candidate) => candidate.url().endsWith('/file-link'))!
+  await page.click('#file')
+
+  await expect(chrome.locator('.tab.active .tab-title-text')).toHaveText('File Link')
+  await expect(chrome.locator('#address')).toHaveValue(`${site.origin}/file-link`)
+  expect(page.url()).toContain('/file-link')
+})
+
 test('shows an error page with the failed address', async ({ chrome }) => {
   await go(chrome, 'http://127.0.0.1:9/')
 

@@ -196,6 +196,7 @@ export type AppMenuOptions = {
   platform: Platform
   appName: string
   isDev: boolean
+  allowDevTools: boolean
   run: (action: ShortcutAction) => void
   inspectOrbitUI: () => void
 }
@@ -239,7 +240,7 @@ function browserSections(options: AppMenuOptions): Record<string, MenuItemConstr
       shortcutItem('Downloads', 'toggleDownloads', options)
     ],
     tools: [
-      shortcutItem('Developer Tools', 'devTools', options),
+      ...(options.allowDevTools ? [shortcutItem('Developer Tools', 'devTools', options)] : []),
       ...(options.isDev ? [{ label: 'Inspect Orbit UI', click: options.inspectOrbitUI }] : [])
     ],
     settings: [shortcutItem('Settings…', 'openSettings', options)]

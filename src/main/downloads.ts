@@ -1,14 +1,73 @@
-import { app, shell } from 'electron'
+import { app, dialog, shell } from 'electron'
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { extname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { DownloadAction, DownloadInfo } from '../shared/types'
 import { uniqueFileName } from './browser-utils'
 
 type Tracked = { info: DownloadInfo; item: Electron.DownloadItem }
 type Listener = (downloads: DownloadInfo[]) => void
+type ConfirmOpen = (filename: string) => Promise<boolean>
 
 const PROGRESS_THROTTLE_MS = 250
+
+/** File types that can run code if the OS opens them. */
+const DANGEROUS_EXTENSIONS = new Set([
+  '.exe',
+  '.msi',
+  '.bat',
+  '.cmd',
+  '.com',
+  '.scr',
+  '.ps1',
+  '.psm1',
+  '.vbs',
+  '.vbe',
+  '.js',
+  '.jse',
+  '.wsf',
+  '.wsh',
+  '.hta',
+  '.cpl',
+  '.jar',
+  '.apk',
+  '.dmg',
+  '.pkg',
+  '.app',
+  '.deb',
+  '.rpm',
+  '.run',
+  '.sh',
+  '.command',
+  '.bin',
+  '.dll',
+  '.so',
+  '.dylib',
+  '.gadget',
+  '.msc',
+  '.msp',
+  '.reg'
+])
+
+export function isDangerousDownloadName(filename: string): boolean {
+  const base = filename.split(/[/\\]/).pop() ?? filename
+  return DANGEROUS_EXTENSIONS.has(extname(base).toLowerCase())
+}
+
+async function confirmDangerousOpen(filename: string): Promise<boolean> {
+  const { response } = await dialog.showMessageBox({
+    type: 'warning',
+    buttons: ['Cancel', 'Open Anyway'],
+    defaultId: 0,
+    cancelId: 0,
+    noLink: true,
+    title: 'Open this download?',
+    message: `“${filename}” can run programs on this computer.`,
+    detail: 'Only open downloads you trust. If you did not expect this file, cancel.'
+  })
+
+  return response === 1
+}
 
 /**
  * Saves downloads to the user's Downloads folder (without overwriting files)
@@ -21,7 +80,10 @@ export class DownloadManager {
   private reservedPaths = new Set<string>()
   private notifyTimer: ReturnType<typeof setTimeout> | null = null
 
-  constructor(private readonly downloadsDir: () => string = () => app.getPath('downloads')) {}
+  constructor(
+    private readonly downloadsDir: () => string = () => app.getPath('downloads'),
+    private readonly confirmOpen: ConfirmOpen = confirmDangerousOpen
+  ) {}
 
   attach(session: Electron.Session): void {
     if (this.sessions.has(session)) return
@@ -101,6 +163,10 @@ export class DownloadManager {
     switch (action) {
       case 'open':
         if (info.status !== 'completed') throw new Error('The download has not finished.')
+        if (isDangerousDownloadName(info.filename)) {
+          const allowed = await this.confirmOpen(info.filename)
+          if (!allowed) return
+        }
         {
           const error = await shell.openPath(info.savePath)
           if (error) throw new Error(error)

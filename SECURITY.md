@@ -30,7 +30,9 @@ not a security certification or penetration-test report.
   validated too.
 - Tabs may only navigate or redirect to `http:` and `https:` addresses. Popups
   become ordinary tabs. Orbit UI pages cannot navigate at all.
-- Orbit pages use a restrictive Content Security Policy.
+- Orbit pages use a restrictive Content Security Policy. Production HTML
+  does not allow `ws://localhost:*`; that exception is injected only while
+  electron-vite is serving the UI in development.
 - Permissions:
   - Low-risk ones that need a user gesture anyway (fullscreen, writing to the
     clipboard, pointer lock) are allowed.
@@ -42,13 +44,18 @@ not a security certification or penetration-test report.
   permission decisions are not saved, and their storage is cleared when the
   window closes.
 - Downloads are saved to the Downloads folder under a unique name, so existing
-  files are never overwritten.
+  files are never overwritten. Opening an executable, installer, or script
+  download asks for confirmation first.
+- Developer Tools are available in unpackaged (`npm run dev`) builds. Packaged
+  builds hide them unless Settings → “Allow developer tools in packaged builds”
+  is turned on.
 - Certificate errors stop the page from loading. There is no bypass.
 - Data files are written atomically, so a crash cannot leave a half-written
   file. A corrupt file is set aside and replaced instead of breaking Orbit.
-- CI runs dependency audits, coverage thresholds and end-to-end tests on
-  macOS, Windows and Linux. Dependabot keeps Electron, and so Chromium security
-  fixes, up to date.
+- CI runs lint, typecheck, unit tests with coverage thresholds, `npm audit`,
+  and a production build on Ubuntu. A separate Playwright job runs end-to-end
+  tests on macOS, Windows and Linux. Dependabot opens weekly update PRs for
+  npm packages (Electron grouped on its own) and GitHub Actions.
 
 ## Known limitations
 

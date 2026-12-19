@@ -68,6 +68,7 @@ export type DownloadAction = 'open' | 'show' | 'cancel' | 'pause' | 'resume' | '
 export type Settings = {
   searchEngine: SearchEngineId
   restoreSession: boolean
+  allowDevTools: boolean
 }
 
 export type PermissionDecision = 'allow' | 'deny'
